@@ -6,17 +6,17 @@ __global__ void init_result(float* result) {
 }
 
 __device__ float atomicMinFloat(float* address, float val) {
-    unsigned int* address_as_uint = (unsigned int*)address;
-    unsigned int old = *address_as_uint;
-    unsigned int assumed;
+    int* address_as_uint = (int*)address;
+    int old = *address_as_uint;
+    int assumed;
 
     do {
         assumed = old;
-        float new_val = fminf(__uint_as_float(assumed), val);
-        old = atomicCAS(address_as_uint, assumed, __float_as_uint(new_val));
+        float new_val = fminf(__int_as_float(assumed), val);
+        old = atomicCAS(address_as_uint, assumed, __float_as_int(new_val));
     } while (assumed != old);
 
-    return __uint_as_float(old);
+    return __int_as_float(old);
 }
 
 
@@ -24,7 +24,8 @@ __global__ void min_kernel(const float* input, float* result, int N) {
     __shared__ float min[256];
     int t = threadIdx.x;
     int i = t + blockIdx.x * blockDim.x;
-    min[t] = (i < N) ? input[i] : FLT_MAX;
+    float val = input[i];
+    min[t] = (i < N) ? val : FLT_MAX;
     __syncthreads();
     for (int s = blockDim.x >> 1; s > 0; s >>= 1) {
         if (t < s) {
