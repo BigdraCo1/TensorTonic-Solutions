@@ -32,7 +32,7 @@ __global__ void min_kernel(const float* input, float* result, int N) {
         }
         __syncthreads();
     }
-    atomicMinFloat(result, min[0]);
+    if (t == 0) atomicMinFloat(result, min[0]);
     
 }
 
